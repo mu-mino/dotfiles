@@ -1,0 +1,121 @@
+#!/bin/bash
+
+CONFIG_DIR="$HOME/.config/HPR"
+DATA_DIR="$HOME/.local/share/HPR"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+echo "================================================"
+echo "       HPR Configuration Installer"
+echo "================================================"
+echo ""
+echo "This script will copy HPR's required config files"
+echo "and UI/assets to the correct locations on your system."
+echo ""
+
+# Create dirs
+echo ">> Creating config directories if they don't exist..."
+mkdir -p "$CONFIG_DIR"
+mkdir -p "$DATA_DIR"
+echo "   Config dir : $CONFIG_DIR"
+echo "   Data dir   : $DATA_DIR"
+echo ""
+
+# aliases.csv
+if [[ -f "$CONFIG_DIR/aliases.csv" ]]; then
+    read -p ">> aliases.csv already exists. Overwrite? (y/N): " confirm_aliases
+    if [[ "$confirm_aliases" == "y" || "$confirm_aliases" == "Y" ]]; then
+        cp "$SCRIPT_DIR/aliases.csv" "$CONFIG_DIR/aliases.csv"
+        echo "   aliases.csv overwritten."
+    else
+        echo "   aliases.csv skipped. Your edits are safe."
+    fi
+else
+    cp "$SCRIPT_DIR/aliases.csv" "$CONFIG_DIR/aliases.csv"
+    echo ">> aliases.csv copied successfully."
+fi
+
+echo ""
+
+# tabAliases.csv
+if [[ -f "$CONFIG_DIR/tabAliases.csv" ]]; then
+    read -p ">> tabAliases.csv already exists. Overwrite? (y/N): " confirm_aliases
+    if [[ "$confirm_aliases" == "y" || "$confirm_aliases" == "Y" ]]; then
+        cp "$SCRIPT_DIR/tabAliases.csv" "$CONFIG_DIR/tabAliases.csv"
+        echo "   tabAliases.csv overwritten."
+    else
+        echo "   tabAliases.csv skipped. Your edits are safe."
+    fi
+else
+    cp "$SCRIPT_DIR/tabAliases.csv" "$CONFIG_DIR/tabAliases.csv"
+    echo ">> tabAliases.csv copied successfully."
+fi
+
+echo ""
+
+# projectAliases.csv
+if [[ -f "$CONFIG_DIR/projectAliases.csv" ]]; then
+    read -p ">> projectAliases.csv already exists. Overwrite? (y/N): " confirm_aliases
+    if [[ "$confirm_aliases" == "y" || "$confirm_aliases" == "Y" ]]; then
+        cp "$SCRIPT_DIR/projectAliases.csv" "$CONFIG_DIR/projectAliases.csv"
+        echo "   projectAliases.csv overwritten."
+    else
+        echo "   projectAliases.csv skipped. Your edits are safe."
+    fi
+else
+    cp "$SCRIPT_DIR/projectAliases.csv" "$CONFIG_DIR/projectAliases.csv"
+    echo ">> projectAliases.csv copied successfully."
+fi
+
+echo ""
+
+# config.csv
+if [[ -f "$CONFIG_DIR/config.csv" ]]; then
+    read -p ">> config.csv already exists. Overwrite? (y/N): " confirm_config
+    if [[ "$confirm_config" == "y" || "$confirm_config" == "Y" ]]; then
+        cp "$SCRIPT_DIR/config.csv" "$CONFIG_DIR/config.csv"
+        echo "   config.csv overwritten."
+    else
+        echo "   config.csv skipped. Your edits are safe."
+    fi
+else
+    cp "$SCRIPT_DIR/config.csv" "$CONFIG_DIR/config.csv"
+    echo ">> config.csv copied successfully."
+fi
+
+echo ""
+
+# ui-REFERENCEONLY — ALWAYS overwrite silently
+if [[ -d "$CONFIG_DIR/ui-REFERENCEONLY" ]]; then
+    rm -rf "$CONFIG_DIR/ui-REFERENCEONLY"
+fi
+cp -r "$SCRIPT_DIR/ui" "$CONFIG_DIR/ui-REFERENCEONLY"
+echo ">> ui-REFERENCEONLY/ updated to latest defaults silently."
+
+echo ""
+
+# ui/ — ALWAYS overwrite silently
+if [[ -d "$CONFIG_DIR/ui" ]]; then
+    rm -rf "$CONFIG_DIR/ui"
+fi
+cp -r "$SCRIPT_DIR/ui" "$CONFIG_DIR/ui"
+echo ">> ui/ updated to latest defaults silently."
+
+echo ""
+
+# assets/ — ALWAYS replace silently
+if [[ -d "$CONFIG_DIR/assets" ]]; then
+    rm -rf "$CONFIG_DIR/assets"
+fi
+cp -r "$SCRIPT_DIR/assets" "$CONFIG_DIR/"
+echo ">> assets/ folder updated silently."
+
+echo ""
+echo "================================================"
+echo "  Done! You can now run HPR."
+echo ""
+echo "  Your configuration is located at:"
+echo "  $CONFIG_DIR"
+echo ""
+echo "  Latest default UI is always available at:"
+echo "  $CONFIG_DIR/ui-REFERENCEONLY/"
+echo "================================================"
