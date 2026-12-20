@@ -7,6 +7,7 @@ set -x HISTSIZE 100000
 set -x ghcr "ghcr.io/muhammedemineser/"
 set -x brc "$HOME/.config/fish/config.fish"
 set -x PATH $PATH $HOME/go/bin
+set -x keyd "/home/mo/.local/bin/keyd"
 
 # Cargo
 if test -f "$HOME/.cargo/env"
@@ -56,7 +57,7 @@ alias ....='cd ../../..'
 # LS
 # ============================================================
 function l
-    ls -CF --color=always | string split -n " " | while read -l word
+    ls $argv[1] -CF --color=always | string split -n " " | while read -l word
         if not string match -q "*@*" $word
             echo $word
         end
@@ -441,13 +442,13 @@ function f
     end
     switch $type
         case f
-            find $path -type f -name $name
+            find $path -type f -name $name 2>/dev/null
         case d
-            find $path -type d -name $name
+            find $path -type d -name $name 2>/dev/null
         case l
-            find $path -type l -name $name
+            find $path -type l -name $name 2>/dev/null
         case '*'
-            find $path -name $name
+            find $path -name $name 2>/dev/null
     end
 end
 
@@ -579,7 +580,8 @@ function __fish_edit_cmd_overlay
     set -l sig (mktemp -u /tmp/fish_edit_sig_XXXX)
     commandline >$tmp
     mkfifo $sig
-    kitten @ launch --type=overlay --title="edit cmd" sh -c "vi '$tmp'; printf x > '$sig'"
+    # Use a clean nvim so user config (e.g. :wq aliases) cannot keep the overlay open.
+    kitten @ launch --type=overlay --title="edit cmd" sh -c "/usr/bin/nvim --clean '$tmp'; printf x > '$sig'"
     head -c 1 $sig >/dev/null
     rm -f $sig
     commandline --replace (string trim (cat $tmp))
@@ -605,7 +607,7 @@ bind --mode insert \cf history-pager
 bind --erase \ch
 pyenv init - | source
 alias y="yazi"
-alias o='open'
+alias o="xdg-open $argv[1] > /dev/null 2>&1"
 set -gx PATH $HOME/ai/llama.cpp/build/bin $PATH
 set -gx PATH /opt/rocm/bin $PATH
 function ggrep
@@ -666,3 +668,54 @@ function rmcorr
     rm -f "/home/muhammed-emin-eser/desk/din/bin_baz/samples/raw/v1_f$argv[1].json" "/home/muhammed-emin-eser/desk/din/bin_baz/samples/corrected/v1_f$argv[1].json"
 end
 set -gx PEXELS_API_KEY mzLROvkOGW55H3qs0KlHclBqON5Yq7PkWFB2XNQR5PH1d9OjDv72hRLf
+alias x='xournalpp'
+alias conda='/home/mo/.local/bin/miniforge3/condabin/conda'
+set -U BROWSER firefox
+alias ju='cd ~/uni/; conda run -n sage jupyter lab;'
+alias xsc='xclip -selection clipboard -t image/png -o > '
+alias resddm='sudo systemctl restart sddm'
+set -x PATH "$HOME/.local/bin:$PATH"
+set -Ux LD_LIBRARY_PATH "$HOME/.local/lib:$LD_LIBRARY_PATH"
+
+# opencode
+fish_add_path /home/mo/.opencode/bin
+alias carla='/home/mo/utils/carla/run_carla.sh'
+set GDK_BACKEND x11
+alias anki='/home/mo/Downloads/anki-26.9.3-linux-x86_64.tar/anki'
+function crun --description "Compile and run a C file"
+    set -l exe (path change-extension '' $argv[1])
+    gcc -Wall -Wextra $argv[1] -lm -o $exe && ./$exe
+end
+function pdfappend
+    # Check if both arguments are provided
+    if test (count $argv) -ne 2
+        echo "Usage: pdfappend <page_to_add.pdf> <target.pdf>"
+        return 1
+    end
+
+    set add_pdf $argv[1]
+    set target_pdf $argv[2]
+    set temp_pdf (mktemp --suffix=.pdf)
+
+    # Merge target_pdf first, then add_pdf into a temporary file
+    if pdfunite "$target_pdf" "$add_pdf" "$temp_pdf"
+        # Overwrite the target PDF and remove the loose page
+        mv "$temp_pdf" "$target_pdf"
+        rm "$add_pdf"
+        echo "Appended '$add_pdf' to '$target_pdf' and deleted '$add_pdf'."
+    else
+        # Clean up temp file if merging fails
+        rm -f "$temp_pdf"
+        echo "Error merging PDFs. No files were deleted."
+        return 1
+    end
+end
+alias fh="sudo mount -v -t cifs //home.ad.fh-bielefeld.de/home/meser /mnt/FH-Bielefeld/ -o user=meser,domain=ad.fh-bielefeld.de,vers=3.0,sec=ntlmssp,uid=$(id -u),gid=$(id -g),rw"
+alias kr="kquitapp5 plasmashell && plasmashell &"
+alias kcheck="echo 'status plasma-plasmashell.service: ' >> /tmp/check.kwin.log && systemctl --user status plasma-plasmashell.service >> /tmp/check.kwin.log && echo 'journalctl: ' >> /tmp/check.kwin.log && journalctl --user -n 50 --no-pager >> /tmp/check.kwin.log"
+alias vial="/home/mo/.local/bin/Vial-v0.7.5-x86_64.appimage"
+# keyd modes: keyd-normal (remaps) / keyd-disable (keyboard off) / keyd-mode [normal|disable]
+# keyd1 = disable keyboard, keyd2 = normal remaps (short aliases)
+alias keyd1='keyd-disable'
+alias keyd2='keyd-normal'
+alias FH="/home/mo/.local/bin/hsbi-vpn"
